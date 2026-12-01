@@ -1,0 +1,24 @@
+default:
+    @just --list
+
+# Set up the project
+setup:
+    uv sync
+
+# Run the CLI
+run *args:
+    uv run image-tools {{args}}
+
+# Run tests
+test *args:
+    uv run pytest {{args}}
+
+# Lint and format
+lint:
+    uv run ruff check .
+    uv run ruff format --check .
+
+# Auto-fix lint issues and format
+fix:
+    uv run ruff check --fix .
+    uv run ruff format .

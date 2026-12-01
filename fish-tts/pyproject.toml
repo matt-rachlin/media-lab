@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fish-tts"
+version = "0.1.0"
+description = "Local TTS daemon using Fish Audio S1 Mini with Unix socket interface"
+requires-python = ">=3.12"
+dependencies = [
+    "fish-speech[cu126] @ git+https://github.com/fishaudio/fish-speech.git",
+    "sounddevice>=0.5",
+    "typer>=0.15",
+]
+
+[project.scripts]
+"fish-tts" = "fish_tts.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.11",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

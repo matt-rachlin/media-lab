@@ -1,0 +1,2 @@
+{"sleep_ms": 10, "stream": "stdout", "frame": {"type": "system", "subtype": "init", "session_id": "fake-session-cancel"}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/01_inspect.py --set pieces/x/y"}}, "sleep_forever": true, "exit_on_signal": 143}

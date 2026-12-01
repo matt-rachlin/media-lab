@@ -1,0 +1,44 @@
+# Default: text with LF endings, auto-detected
+* text=auto eol=lf
+
+# Source / docs — explicit text
+*.py     text eol=lf
+*.md     text eol=lf
+*.sql    text eol=lf
+*.json   text eol=lf
+*.jsonl  text eol=lf
+*.toml   text eol=lf
+*.yaml   text eol=lf
+*.yml    text eol=lf
+*.sh     text eol=lf
+*.cfg    text eol=lf
+*.ini    text eol=lf
+
+# Lockfiles
+uv.lock      text eol=lf
+*.lock       text eol=lf
+
+# Binary image / data formats — never diff/merge
+*.tif    binary
+*.tiff   binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.icc    binary
+*.cube   binary
+*.mp4    binary
+*.mov    binary
+*.heic   binary
+*.raw    binary
+*.cr2    binary
+*.cr3    binary
+*.nef    binary
+*.arw    binary
+*.dng    binary
+
+# Model artifacts
+*.safetensors  binary
+*.bin          binary
+*.pt           binary
+*.onnx         binary

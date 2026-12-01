@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtualenvs
+.venv/
+.direnv/
+env/
+venv/
+
+# Secrets / env
+.env
+.env.*
+*.local
+*.secret
+*.key
+*.pem
+
+# Editor
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+*~
+
+# Build artifacts
+dist/
+build/
+*.so
+
+# Workspace data dirs (never commit)
+data/
+pieces/
+outputs/
+logs/
+scratch/
+experiments/
+research/
+reference/
+onboarding/
+var/
+
+# Photo binaries (never commit)
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.raw
+*.cr2
+*.arw
+*.dng
+*.heic
+*.nef

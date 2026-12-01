@@ -1,0 +1,24 @@
+default:
+    @just --list
+
+# Install the environment (CPU torch).
+sync:
+    uv sync
+
+# Inner dev loop: lint, format check, types, tests.
+check:
+    uv run ruff check src tests
+    uv run ruff format --check src tests
+    uv run mypy
+    uv run pytest -q
+
+fix:
+    uv run ruff check --fix src tests
+    uv run ruff format src tests
+
+test:
+    uv run pytest -q
+
+# Warm the AudioSet classifier cache (first run downloads ~350 MB).
+warm:
+    uv run python -c "from voicelab.detect import GestureDetector; GestureDetector()._pipeline; print('ok')"

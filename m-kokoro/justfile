@@ -1,0 +1,40 @@
+default:
+    @just --list
+
+# Set up the project
+setup:
+    uv sync
+    uv pip install torch --index-url https://download.pytorch.org/whl/cu126
+    uv pip install pip
+
+# Run the daemon
+dev *args:
+    uv run m-kokorod {{args}}
+
+# Run the CLI
+run *args:
+    uv run kokoroctl {{args}}
+
+# Run tests
+test *args:
+    uv run pytest {{args}}
+
+# Lint and format
+lint:
+    uv run ruff check .
+    uv run ruff format --check .
+
+# Auto-fix lint issues and format
+fix:
+    uv run ruff check --fix .
+    uv run ruff format .
+
+# Install as systemd user service
+install:
+    mkdir -p ~/.config/systemd/user
+    cp systemd/m-kokoro.service ~/.config/systemd/user/
+    systemctl --user daemon-reload
+
+# Enable and start the service
+enable:
+    systemctl --user enable --now m-kokoro

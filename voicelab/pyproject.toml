@@ -1,0 +1,59 @@
+[project]
+name = "voicelab"
+version = "0.1.0"
+description = "Evaluation harness for expressive TTS: does the gesture tag actually fire, and where?"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.44",
+    "soundfile>=0.12",
+    "numpy>=1.26",
+    "typer>=0.12",
+    "rich>=13.7",
+    "setuptools<81",
+]
+
+[project.scripts]
+voicelab = "voicelab.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voicelab"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# typer's whole API is call-in-default; B008 is a false positive there.
+"src/voicelab/cli.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["transformers.*", "soundfile.*", "torch.*", "whisper.*"]
+ignore_missing_imports = true

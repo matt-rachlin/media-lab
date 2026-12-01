@@ -1,0 +1,6 @@
+{"sleep_ms": 10, "stream": "stdout", "frame": {"type": "system", "subtype": "init", "session_id": "fake-session-fail"}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/01_inspect.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/02_bgremove.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/03_align.py --set pieces/x/y"}}}
+{"sleep_ms": 10, "stream": "stderr", "frame": "Traceback (most recent call last):\n  File \"pipelines/03_align.py\", line 42, in <module>\n    ref = pick_reference(frames)\n  File \"tools/shared/align.py\", line 117, in pick_reference\nValueError: no frame passed sharpness gate (min Tenengrad 12000 needed)"}
+{"sleep_ms": 10, "stream": "stdout", "frame": {"type": "assistant", "message": {"content": [{"type": "text", "text": "Alignment failed; bailing out."}]}}, "exit": 2}

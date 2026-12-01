@@ -1,0 +1,13 @@
+[Unit]
+Description=m-kokoro TTS daemon
+After=default.target
+
+[Service]
+Type=notify
+ExecStart=%h/workspaces/dev/projects/m-kokoro/.venv/bin/python -m m_kokoro.daemon
+ExecStop=/bin/kill -SIGTERM $MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

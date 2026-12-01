@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "m-kokoro"
+version = "0.1.0"
+description = "Lightweight TTS daemon using Kokoro-82M"
+requires-python = ">=3.12"
+dependencies = [
+    "kokoro>=0.9",
+    "torch>=2.2",
+    "sounddevice>=0.5",
+    "numpy>=1.24",
+    "typer>=0.15",
+    "rich>=14",
+    "sdnotify>=0.3",
+]
+
+[project.scripts]
+m-kokorod = "m_kokoro.daemon:main"
+kokoroctl = "m_kokoro.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.11",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

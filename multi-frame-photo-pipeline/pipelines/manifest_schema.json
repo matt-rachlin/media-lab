@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://multi-frame-photo-pipeline/manifest_schema.json",
+  "title": "multi-frame-photo-pipeline image-set manifest",
+  "description": "JSON-Schema view of the manifest. CANONICAL DEFINITION lives in tools/pipeline/manifest.py (the code that reads and writes manifest.json); see also tools/pipeline/manifest_schema.md for the prose version. This file is kept in sync with those two; if they diverge, manifest.py wins.",
+  "type": "object",
+  "required": ["piece", "set", "version"],
+  "properties": {
+    "piece": {"type": "string", "description": "Piece name (parent dir)"},
+    "set": {"type": "string", "description": "Image-set name (this dir)"},
+    "version": {"type": "string", "description": "Schema version, e.g. v1"},
+    "created": {"type": "string", "description": "UTC ISO-8601 timestamp at init()"},
+    "rotation": {
+      "oneOf": [
+        {"type": "integer", "enum": [0, 90, 180, 270]},
+        {"type": "string", "enum": ["180", "none", "90cw", "90ccw", "exif", "0", "90", "270"]}
+      ],
+      "description": "Rotation to apply during stage 01. Integer degrees or symbolic string."
+    },
+    "classification": {
+      "type": "object",
+      "description": "Per-frame classification result from stage 01.",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["dark_bg", "mid_bg", "colored_light", "uv", "white_bg", "backlit_white"]
+      }
+    },
+    "classification_counts": {
+      "type": "object",
+      "description": "Summary counts by category.",
+      "additionalProperties": {"type": "integer"}
+    },
+    "frames": {
+      "type": "object",
+      "description": "Frame counts at each pipeline stage (per manifest.py init skeleton).",
+      "properties": {
+        "total": {"type": "integer"},
+        "non_uv_for_alignment": {"type": "integer"},
+        "strict_aligned": {"type": "integer"},
+        "refined_kept": {"type": "integer"}
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "Feature plan written by stage 01 (or hand-edited).",
+      "items": {
+        "type": "object",
+        "required": ["name", "mask"],
+        "properties": {
+          "name": {"type": "string", "description": "Feature name, used in output filenames."},
+          "mask": {"type": "string", "description": "Mask path or basename under masks/."},
+          "score": {
+            "type": "string",
+            "description": "Score formula: one of sharp, chroma_p95, sharp_x_chroma, lum_low, lum_high, or a custom expression over {sharp, chroma_mean, chroma_p95, lum, lum_dev}.",
+            "default": "sharp_x_chroma"
+          },
+          "top_n": {"type": "integer", "default": 8, "description": "Top-N frames by score to fuse."},
+          "rank_slice": {
+            "type": ["object", "null"],
+            "description": "Optional [start, end] rank-slice instead of top-N.",
+            "properties": {
+              "start": {"type": "integer"},
+              "end": {"type": "integer"}
+            }
+          },
+          "mask_source": {
+            "type": "string",
+            "enum": ["hough", "chroma", "manual", "rmbg-region"],
+            "description": "How the mask was generated; informational."
+          },
+          "ghost_check": {
+            "type": "string",
+            "enum": ["pending", "passed", "failed", "skipped"],
+            "description": "Set by 06_5_ghost_check."
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Pipeline tunables. Defaults from akm-muller-x; override per set by hand-editing before running affected stage.",
+      "properties": {
+        "ecc_thresholds": {
+          "type": "object",
+          "properties": {
+            "trans_px": {"type": "number", "default": 10},
+            "rot_deg": {"type": "number", "default": 0.5},
+            "scale": {"type": "number", "default": 0.015},
+            "cc": {"type": "number", "default": 0.50}
+          }
+        },
+        "refinement_threshold_px": {"type": "number", "default": 1.0},
+        "upscale_factor": {"type": "integer", "default": 2},
+        "vignette": {
+          "type": "object",
+          "properties": {
+            "center": {"type": "number", "default": 58},
+            "edge": {"type": "number", "default": 22}
+          }
+        },
+        "saturation": {
+          "type": "object",
+          "properties": {
+            "subject": {"type": "number", "default": 0.15},
+            "painted": {"type": "number", "default": 0.25},
+            "opal": {"type": "number", "default": 0.15}
+          }
+        },
+        "s_curve": {"type": "number", "default": 0.10},
+        "base_composite": {
+          "type": "object",
+          "description": "Stage 05 base composite parameters (read by 05_base_composite.py).",
+          "properties": {
+            "sigma_mix": {"type": "number", "default": 2.0, "description": "Low/high freq split sigma. Known soft-seam at 2.0; TODO: Laplacian pyramid."},
+            "shadow_lifts": {
+              "type": "object",
+              "properties": {
+                "enabled": {"type": "boolean", "default": false},
+                "auto_face_detect": {"type": "boolean", "default": false},
+                "regions": {
+                  "type": "array",
+                  "items": {"type": "string", "enum": ["eye_socket_ring", "submalar"]}
+                }
+              }
+            },
+            "vignette": {
+              "type": "object",
+              "properties": {
+                "enabled": {"type": "boolean", "default": true},
+                "bg_near": {"type": "integer", "default": 50},
+                "bg_far": {"type": "integer", "default": 30}
+              }
+            },
+            "chromax_opal": {"type": "boolean", "default": true}
+          }
+        },
+        "final_grade": {
+          "type": "object",
+          "description": "Stage 08 grading parameters.",
+          "properties": {
+            "chroma_boost_base": {"type": "number", "default": 0.15},
+            "chroma_boost_painted": {"type": "number", "default": 0.10},
+            "s_curve_strength": {"type": "number", "default": 0.10}
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "object",
+      "description": "Per-stage state. Keys: 01_inspect, 02_bgremove, 03_align, 03_5_drift_check, 04_upscale, 05_base_composite, 06_feature_layer, 06_5_ghost_check, 07_merge_layers, 08_final_grade, 09_output.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string", "enum": ["pending", "running", "complete", "failed", "skipped"]},
+          "started_at": {"type": "string"},
+          "completed_at": {"type": "string"},
+          "failed_at": {"type": "string"},
+          "last_heartbeat": {"type": "string", "description": "UTC ISO-8601 timestamp; refreshed periodically by run_set.py while a stage is running. Used by health.py / resume.py to detect crashed agents (stale = no heartbeat > 5 min by default)."},
+          "outputs": {"type": "array", "items": {"type": "string"}},
+          "error": {"type": "string"},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "description": "Final deliverable paths (relative to set_dir). Written by stage 09.",
+      "properties": {
+        "final_tif": {"type": "string"},
+        "final_png": {"type": "string"},
+        "final_hq_jpg": {"type": "string"},
+        "preview_jpg": {"type": "string"},
+        "color_profile": {"type": "string"}
+      }
+    },
+    "exports": {
+      "type": "object",
+      "description": "Derived shareable variants written by tools/pipeline/export.py. Keys are preset names (e.g. web-1920, social-square-1080).",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string", "description": "Path relative to set_dir."},
+          "created_at": {"type": "string", "description": "UTC ISO-8601 timestamp."},
+          "hash": {"type": "string", "description": "sha256:<hex> of the rendered file."},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "subject_metadata": {
+      "type": "object",
+      "description": "Optional descriptive metadata about the pendant subject. Used by tools/catalog/ to build human-facing indexes; not consumed by the pipeline itself.",
+      "properties": {
+        "artist": {"type": "string", "description": "Artist name (e.g. 'AKM', 'Muller')."},
+        "year": {"type": "integer", "description": "Year of creation."},
+        "style": {"type": "string", "description": "Glass style / technique (e.g. 'lampwork', 'dichroic')."},
+        "dimensions_mm": {
+          "type": "array",
+          "description": "[width, height, depth] in millimetres.",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "weight_g": {"type": "number", "description": "Weight in grams."},
+        "provenance": {"type": "string", "description": "Acquisition / collection note."},
+        "tags": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Free-form tags (collaborations, series, themes)."
+        }
+      }
+    },
+    "pipeline_version": {
+      "type": "object",
+      "description": "Snapshot of the pipeline code + model state at the time stage 01 ran. Write-once per set. Used by tools/pipeline/version.py --check to detect drift between this recorded state and the live workspace state.",
+      "properties": {
+        "version": {"type": "string", "description": "PIPELINE_VERSION from pipelines/__version__.py. Semver: MAJOR for canonical-output changes, MINOR for additive stages/options, PATCH for fixes."},
+        "git_sha": {"type": ["string", "null"], "description": "Short git SHA of the workspace at capture time. Null when not in a git repo."},
+        "mcam_version": {"type": ["string", "null"], "description": "version field from apps/mcam/pyproject.toml."},
+        "models": {
+          "type": "object",
+          "description": "Best-effort model snapshot. Each value may be null on probe failure (network down, model not cached).",
+          "properties": {
+            "embedding": {"type": ["string", "null"], "description": "Ollama bge-m3 identifier."},
+            "rmbg": {"type": ["string", "null"], "description": "briaai/RMBG-2.0 with HF cache revision short SHA."},
+            "birefnet": {"type": ["string", "null"], "description": "ZhengPeng7/BiRefNet-matting with HF cache revision short SHA."}
+          }
+        },
+        "captured_at": {"type": "string", "description": "UTC ISO-8601 timestamp when this block was written."}
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{"sleep_ms": 10, "stream": "stdout", "frame": {"type": "system", "subtype": "init", "session_id": "fake-session-001"}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "assistant", "message": {"content": [{"type": "text", "text": "Starting pipeline."}]}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/01_inspect.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/02_bgremove.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/03_align.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/05_base_composite.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/06_feature_layer.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/08_final_grade.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "tool_use", "name": "Bash", "input": {"command": "PYTHONPATH=/path/to/multi-frame-photo-pipeline python pipelines/09_output.py --set pieces/x/y"}}}
+{"sleep_ms": 20, "stream": "stdout", "frame": {"type": "assistant", "message": {"content": [{"type": "text", "text": "Pipeline complete. stages_completed includes 09_output."}]}}, "exit": 0}

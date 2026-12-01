@@ -1,0 +1,24 @@
+default:
+    @just --list
+
+# Set up the project
+setup:
+    uv sync
+
+# Start the daemon
+run *args:
+    uv run fish-tts {{args}}
+
+# Run tests
+test *args:
+    uv run pytest {{args}}
+
+# Lint and format
+check:
+    uv run ruff check .
+    uv run ruff format --check .
+
+# Auto-fix lint issues and format
+fix:
+    uv run ruff check --fix .
+    uv run ruff format .
